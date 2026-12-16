@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>JARVIS — مساعدك الشخصي</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f33;--line:#263750;--txt:#edf4ff;--muted:#9fb0c8;--accent:#62d6c5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1a2c46,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:24px 16px 40px}.head{text-align:center;padding:28px 12px}
+.orb{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;border:2px solid var(--accent);box-shadow:0 0 35px #62d6c544,inset 0 0 24px #62d6c522;display:grid;place-items:center;font-size:38px}
+h1{margin:0;font-size:30px;letter-spacing:2px} .sub{color:var(--muted);margin-top:7px}
+.card{background:#131f33dd;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0002}
+.status{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14px}.dot{width:9px;height:9px;border-radius:50%;background:#e3b65b}.dot.on{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+button{border:0;border-radius:13px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:#06221f;width:100%;font-size:17px;margin:14px 0 8px}.secondary{background:#23334d;color:var(--txt);border:1px solid #354a68}
+.row{display:flex;gap:9px}.row button{flex:1}
+#reply{min-height:74px;line-height:1.8;white-space:pre-wrap}.hint{color:var(--muted);font-size:13px;line-height:1.7}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0d1728;color:var(--txt);font:inherit;margin:8px 0}
+.examples{display:flex;flex-wrap:wrap;gap:8px}.chip{font-size:13px;padding:8px 11px;border-radius:999px;background:#1c2c43;color:#cce7e3;border:1px solid #304861}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+ <header class="head">
+  <div class="orb">✦</div>
+  <h1>JARVIS</h1>
+  <div class="sub">مساعدك الشخصي — النسخة التجريبية الأولى</div>
+ </header>
+ <section class="card">
+  <div class="status"><span id="dot" class="dot"></span><span id="status">جاهز — اضغط زر الميكروفون واسمح للمتصفح باستخدامه</span></div>
+  <button id="listen" class="primary">🎙️ ابدأ الاستماع</button>
+  <div class="row">
+   <button id="stop" class="secondary">إيقاف الصوت</button>
+   <button id="help" class="secondary">الأوامر المتاحة</button>
+  </div>
+  <p class="hint">الأوامر الصوتية تعمل حسب دعم المتصفح واللغة. أفضل تجربة مبدئيًا على Chrome مع اتصال بالإنترنت.</p>
+ </section>
+ <section class="card">
+  <strong>آخر ما فهمه JARVIS</strong>
+  <p id="heard" class="hint">لم يتم استقبال أمر بعد.</p>
+  <strong>الرد</strong>
+  <p id="reply">أهلًا! أنا جاهز أستقبل أوامرك البسيطة وأفتح لك الخدمات المناسبة.</p>
+  <input id="command" placeholder="اكتب أمرك هنا..." autocomplete="off">
+  <button id="send" class="secondary" style="width:100%">تنفيذ الأمر المكتوب</button>
+ </section>
+ <section class="card">
+  <strong>جرّب تقول</strong>
+  <div class="examples" style="margin-top:12px">
+   <span class="chip">افتح يوتيوب</span><span class="chip">افتح جوجل</span>
+   <span class="chip">افتح تيليجرام</span><span class="chip">الوقت كام</span>
+   <span class="chip">ساعدني</span>
+  </div>
+ </section>
+ <footer>نسخة أولية محلية — لا تتحكم بعد في التطبيقات الأخرى ولا تنشر محتوى تلقائيًا.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null;
+function say(text){$('reply').textContent=text;if('speechSynthesis' in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='ar-EG';speechSynthesis.speak(u)}}
+function setStatus(text,on=false){$('status').textContent=text;$('dot').className=on?'dot on':'dot'}
+function execute(raw){
+ const s=(raw||'').trim().toLowerCase(); if(!s)return;
+ $('heard').textContent=raw;
+ if(s.includes('يوتيوب')||s.includes('youtube')){say('حاضر، هفتح يوتيوب.');window.open('https://m.youtube.com/','_blank');return}
+ if(s.includes('جوجل')||s.includes('google')){say('حاضر، هفتح جوجل.');window.open('https://www.google.com/','_blank');return}
+ if(s.includes('تيليجرام')||s.includes('telegram')){say('حاضر، هفتح تيليجرام.');window.open('https://web.telegram.org/','_blank');return}
+ if(s.includes('الوقت')||s.includes('الساعة')){let t=new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit'}).format(new Date());say('الساعة الآن '+t);return}
+ if(s.includes('ساعد')||s.includes('الأوامر')||s.includes('اوامر')){say('تقدر تطلب مني حاليًا فتح يوتيوب أو جوجل أو تيليجرام، أو معرفة الوقت. دي نسخة أولية ولسه هنضيف قدرات تانية.');return}
+ say('فهمت إنك بتقول: '+raw+'. الأمر ده لسه مش متوصل عندي. هنضيف له تنفيذ في مرحلة التطوير الجاية.');
+}
+$('send').onclick=()=>{execute($('command').value);$('command').value=''};
+$('command').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click()});
+$('help').onclick=()=>say('الأوامر المتاحة: افتح يوتيوب، افتح جوجل، افتح تيليجرام، الوقت كام، ساعدني.');
+$('stop').onclick=()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();setStatus('تم إيقاف الاستماع والصوت.')};
+$('listen').onclick=()=>{
+ if(!SpeechRecognition){setStatus('المتصفح لا يدعم التعرف على الصوت. جرّب Chrome على Android أو استخدم الكتابة.');say('التعرف على الصوت غير مدعوم في هذا المتصفح.');return}
+ recognition=new SpeechRecognition();recognition.lang='ar-EG';recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>setStatus('بسمعك دلوقتي… اتكلم',true);
+ recognition.onresult=e=>execute(e.results[0][0].transcript);
+ recognition.onerror=e=>setStatus('حصلت مشكلة في الميكروفون: '+e.error);
+ recognition.onend=()=>setStatus('خلص الاستماع — اضغط للبدء من جديد');
+ try{recognition.start()}catch(e){setStatus('الاستماع شغال بالفعل أو تعذر تشغيله.')}
+};
+</script>
+</body></html>
